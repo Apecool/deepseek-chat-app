@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepSeek AI Chat - Powered by V4 Flash</title>
+    <style>
+        /* ===== CSS Variables & Theme ===== */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-primary: #2d3436;
+            --text-secondary: #636e72;
+            --border-color: #e0e0e0;
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            --radius: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        /* ===== Reset & Base ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-primary);
+        }
+
+        /* ===== Container (View) ===== */
+        .container {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== Header (View Header) ===== */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--bg-color);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .header .model-badge {
+            display: inline-block;
+            background: var(--primary-gradient);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        /* ===== Model Selector (View Control) ===== */
+        .model-selector {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .model-selector label {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .model-selector select {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            transition: var(--transition);
+            min-width: 200px;
+        }
+
+        .model-selector select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .model-selector .model-info {
+            font-size: 12px;
+            color: var(--text-secondary);
+            cursor: help;
+        }
+
+        /* ===== Chat Box (View Display) ===== */
+        .chat-box {
+            background: var(--bg-color);
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 350px;
+            max-height: 500px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            scroll-behavior: smooth;
+        }
+
+        .chat-box::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-box::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-box::-webkit-scrollbar-thumb {
+            background: #c0c0c0;
+            border-radius: 3px;
+        }
+
+        /* ===== Messages (View Components) ===== */
+        .message {
+            margin-bottom: 16px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            line-height: 1.6;
+            animation: messageSlide 0.3s ease;
+            max-width: 85%;
+        }
+
+        @keyframes messageSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            background: var(--primary-gradient);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.assistant {
+            background: white;
+            margin-right: auto;
+            border: 1px solid var(--border-color);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message .message-header {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            opacity: 0.8;
+        }
+
+        .message.user .message-header {
+            text-align: right;
+        }
+
+        .message .message-content {
+            word-wrap: break-word;
+        }
+
+        .message .message-content code {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        /* ===== Welcome Message ===== */
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .welcome-message .welcome-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .welcome-message h3 {
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        /* ===== Loading Indicator (View State) ===== */
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .loading .dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .loading .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .loading .dot:nth-child(1) { animation-delay: -0.32s; }
+        .loading .dot:nth-child(2) { animation-delay: -0.16s; }
+        .loading .dot:nth-child(3) { animation-delay: 0s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* ===== Error Message (View State) ===== */
+        .error-message {
+            background: #fff5f5;
+            color: #c53030;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border-left: 4px solid #c53030;
+            display: none;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* ===== Input Area (View Control) ===== */
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-area input[type="text"] {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .input-area input[type="text"]:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-area button {
+            padding: 12px 28px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .input-area button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .input-area button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ===== Status Bar (View Footer) ===== */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--bg-color);
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .status-bar .token-usage {
+            font-family: monospace;
+        }
+
+        .status-bar .model-info-small {
+            opacity: 0.7;
+        }
+
+        /* ===== Clear Button ===== */
+        .clear-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: var(--transition);
+        }
+
+        .clear-btn:hover {
+            background: var(--bg-color);
+            border-color: var(--text-secondary);
+        }
+
+        /* ===== Responsive Design ===== */
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 22px;
+            }
+            
+            .message {
+                max-width: 95%;
+            }
+            
+            .input-area {
+                flex-direction: column;
+            }
+            
+            .input-area button {
+                width: 100%;
+            }
+
+            .model-selector {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header">
+            <h1>🤖 DeepSeek AI Chat</h1>
+            <p class="subtitle">Powered by DeepSeek V4 Flash & Pro Models</p>
+            <span class="model-badge">🚀 Latest Models</span>
+        </div>
+
+        <!-- Model Selector -->
+        <div class="model-selector">
+            <label for="modelSelect">Model:</label>
+            <select id="modelSelect">
+                <option value="deepseek-chat">DeepSeek V4 Flash (Chat Mode)</option>
+                <option value="deepseek-reasoner">DeepSeek V4 Flash (Reasoning Mode)</option>
+                <option value="deepseek-v4-flash">DeepSeek V4 Flash (Latest)</option>
+                <option value="deepseek-v4-pro">DeepSeek V4 Pro (Premium)</option>
+            </select>
+            <span class="model-info" title="deepseek-chat and deepseek-reasoner will be deprecated. They now map to deepseek-v4-flash modes.">ℹ️</span>
+        </div>
+
+        <!-- Chat Box -->
+        <div class="chat-box" id="chatBox">
+            <div class="welcome-message">
+                <div class="welcome-icon">👋</div>
+                <h3>Welcome to DeepSeek AI Chat!</h3>
+                <p>I'm powered by DeepSeek V4 Flash & Pro models.</p>
+                <p style="margin-top: 8px; font-size: 12px; opacity: 0.7;">
+                    Ask me anything - I'll do my best to help!
+                </p>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div class="error-message" id="errorMessage"></div>
+
+        <!-- Input Area -->
+        <div class="input-area">
+            <input type="text" id="questionInput" 
+                   placeholder="Type your question here..." 
+                   autofocus
+                   onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendQuestion(); }">
+            <button id="sendBtn" onclick="sendQuestion()">
+                Send
+            </button>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div>
+                <button class="clear-btn" onclick="clearChat()">Clear Chat</button>
+            </div>
+            <div class="token-usage" id="tokenUsage"></div>
+            <div class="model-info-small" id="currentModel">Model: deepseek-chat</div>
+        </div>
+    </div>
+
+    <script>
+        // ===== State Management (Controller) =====
+        const state = {
+            messages: [],
+            isLoading: false,
+            totalTokens: 0
+        };
+
+        // ===== DOM References (View) =====
+        const chatBox = document.getElementById('chatBox');
+        const questionInput = document.getElementById('questionInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const errorMessage = document.getElementById('errorMessage');
+        const tokenUsage = document.getElementById('tokenUsage');
+        const currentModel = document.getElementById('currentModel');
+        const modelSelect = document.getElementById('modelSelect');
+
+        // ===== View Rendering Functions =====
+        function addMessage(type, content, modelInfo = null) {
+            // Remove welcome message if it exists
+            const welcome = chatBox.querySelector('.welcome-message');
+            if (welcome) welcome.remove();
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const header = document.createElement('div');
+            header.className = 'message-header';
+            header.textContent = type === 'user' ? 'You' : 'AI Assistant';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            // Simple markdown-like formatting
+            let formattedContent = content
+                .replace(/```(\w*)\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>')
+                .replace(/`([^`]+)`/g, '<code>$1</code>')
+                .replace(/\n/g, '<br>');
+            
+            contentDiv.innerHTML = formattedContent;
+            
+            messageDiv.appendChild(header);
+            messageDiv.appendChild(contentDiv);
+            
+            // Add model info if available
+            if (modelInfo) {
+                const info = document.createElement('div');
+                info.style.cssText = 'font-size: 10px; opacity: 0.5; margin-top: 4px;';
+                info.textContent = `Model: ${modelInfo}`;
+                messageDiv.appendChild(info);
+            }
+            
+            chatBox.appendChild(messageDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function showLoading() {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'loading';
+            loadingDiv.id = 'loadingIndicator';
+            
+            const text = document.createTextNode('Thinking');
+            const dotsDiv = document.createElement('div');
+            dotsDiv.className = 'dots';
+            
+            for (let i = 0; i < 3; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                dotsDiv.appendChild(dot);
+            }
+            
+            loadingDiv.appendChild(text);
+            loadingDiv.appendChild(dotsDiv);
+            chatBox.appendChild(loadingDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function removeLoading() {
+            const loading = document.getElementById('loadingIndicator');
+            if (loading) loading.remove();
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        function updateStatus(model, tokens) {
+            currentModel.textContent = `Model: ${model}`;
+            if (tokens) {
+                state.totalTokens += tokens;
+                tokenUsage.textContent = `Total tokens: ${state.totalTokens}`;
+            }
+        }
+
+        function setLoading(loading) {
+            state.isLoading = loading;
+            sendBtn.disabled = loading;
+            questionInput.disabled = loading;
+            if (!loading) questionInput.focus();
+        }
+
+        function clearChat() {
+            chatBox.innerHTML = `
+                <div class="welcome-message">
+                    <div class="welcome-icon">👋</div>
+                    <h3>Welcome to DeepSeek AI Chat!</h3>
+                    <p>I'm powered by DeepSeek V4 Flash & Pro models.</p>
+                    <p style="margin-top: 8px; font-size: 12px; opacity: 0.7;">
+                        Ask me anything - I'll do my best to help!
+                    </p>
+                </div>
+            `;
+            state.messages = [];
+            state.totalTokens = 0;
+            tokenUsage.textContent = '';
+        }
+
+        // ===== Main Controller Function =====
+        async function sendQuestion() {
+            const question = questionInput.value.trim();
+            if (!question || state.isLoading) return;
+
+            // Clear input
+            questionInput.value = '';
+
+            // Update UI
+            addMessage('user', question);
+            showLoading();
+            setLoading(true);
+
+            try {
+                // Prepare request
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        question: question,
+                        model: modelSelect.value
+                    })
+                });
+
+                const data = await response.json();
+
+                // Remove loading
+                removeLoading();
+
+                if (data.success) {
+                    // Add AI response
+                    addMessage('assistant', data.answer, data.model);
+                    
+                    // Update status
+                    const tokensUsed = data.usage?.total_tokens || 0;
+                    updateStatus(data.model, tokensUsed);
+                    
+                    // Store in state
+                    state.messages.push({
+                        question: question,
+                        answer: data.answer,
+                        model: data.model,
+                        tokens: tokensUsed
+                    });
+                } else {
+                    showError(data.error || 'Request failed. Please try again.');
+                }
+
+            } catch (error) {
+                removeLoading();
+                showError('Network error. Please check your connection.');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // ===== Model Change Handler =====
+        modelSelect.addEventListener('change', function() {
+            updateStatus(this.value, 0);
+        });
+
+        // ===== Initialize =====
+        updateStatus(modelSelect.value, 0);
+        console.log('🚀 DeepSeek AI Chat initialized');
+        console.log('💡 Note: deepseek-chat and deepseek-reasoner will be deprecated');
+        console.log('   They now map to deepseek-v4-flash modes');
+    </script>
+</body>
+</html>
